@@ -58,7 +58,10 @@ public final class LangHandler extends InterfaceProxyHandler<LangEntry<?>>
 		return Optional.empty();
 	}
 	
-	private String createLangKey(Class<?> langClass, Method method)
+	private String createLangKey(
+			Class<?> langClass,
+			Method method
+	)
 	{
 		var annotation = method.getAnnotation(LangKey.class);
 		Assert.notNull(annotation);
@@ -126,7 +129,10 @@ public final class LangHandler extends InterfaceProxyHandler<LangEntry<?>>
 		return parsers;
 	}
 	
-	private static boolean includeFallback(Class<?> proxyClass, LangKey langKey)
+	private static boolean includeFallback(
+			Class<?> proxyClass,
+			LangKey langKey
+	)
 	{
 		if(proxyClass.isAnnotationPresent(LangKeyPattern.class))
 		{
@@ -139,12 +145,14 @@ public final class LangHandler extends InterfaceProxyHandler<LangEntry<?>>
 		return langKey.includeFallback();
 	}
 	
-	private static final Pattern PLACEHOLDER_BLOCK_PATTERN = Pattern.compile("""
+	private static final Pattern PLACEHOLDER_BLOCK_PATTERN = Pattern.compile(
+			"""
 			(\\\\<(?<escaped>[^<>]+)\\\\>)\
 			|\
 			((?<!\\\\)<(?<block>[^<>]+)(?<!\\\\)>)\
 			|\
-			(%(\\d+\\$)?.?[0-9a-zA-Z]+)""");
+			(%(\\d+\\$)?.?[0-9a-zA-Z]+)"""
+	);
 	
 	private record PlaceholdersResult(
 			String text,
@@ -153,19 +161,31 @@ public final class LangHandler extends InterfaceProxyHandler<LangEntry<?>>
 	{
 	}
 	
-	private static String replaceInString(String full, String insert, int start, int end)
+	private static String replaceInString(
+			String full,
+			String insert,
+			int start,
+			int end
+	)
 	{
 		return full.substring(0, start) + insert + full.substring(end);
 	}
 	
-	private static Matcher rematch(String updatedText, int index)
+	private static Matcher rematch(
+			String updatedText,
+			int index
+	)
 	{
 		var matcher = PLACEHOLDER_BLOCK_PATTERN.matcher(updatedText);
 		matcher.find(index);
 		return matcher;
 	}
 	
-	private PlaceholdersResult getPlaceholders(Method method, LangKey langKey, boolean hasContextualRegistry)
+	private PlaceholdersResult getPlaceholders(
+			Method method,
+			LangKey langKey,
+			boolean hasContextualRegistry
+	)
 	{
 		if(langKey.text().length == 0 ||
 		   !langKey.placeholders())
@@ -247,13 +267,18 @@ public final class LangHandler extends InterfaceProxyHandler<LangEntry<?>>
 	}
 	
 	@Override
-	protected Optional<LangEntry<?>> generate(Class<?> proxyClass, Object proxy, Method method)
+	protected Optional<LangEntry<?>> generate(
+			Class<?> proxyClass,
+			Object proxy,
+			Method method
+	)
 	{
 		var methodSignature = method.toGenericString();
 		if(method.isAnnotationPresent(TextSubSection.class))
 		{
 			var instance = manager.build(method.getReturnType());
 			var textSubSection = method.getAnnotation(TextSubSection.class);
+			String appendSection;
 			if(!textSubSection.skipPath())
 			{
 				var section = textSubSection.value();
@@ -261,8 +286,15 @@ public final class LangHandler extends InterfaceProxyHandler<LangEntry<?>>
 				{
 					section = NamingConventionHelper.fromCamelCaseToSnakeCase(method);
 				}
-				instance.handler().setSubSectionPrefix(subSectionPrefix + section);
+				appendSection = subSectionPrefix + section;
 			}
+			else
+			{
+				appendSection = subSectionPrefix.endsWith(".") ?
+						subSectionPrefix.substring(0, subSectionPrefix.length() - 1) :
+						subSectionPrefix;
+			}
+			instance.handler().setSubSectionPrefix(appendSection);
 			instance.load();
 			return Optional.of(new LangEntry.SubSection(instance.handler(), instance.lang()));
 		}
