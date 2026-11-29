@@ -20,11 +20,17 @@ public class AutoFillEditBox extends EditBox
 	
 	private List<String> matchingFillOptions = List.of();
 	
-	private int viewOptionIndex        = 0;
+	private int viewOptionIndex = 0;
 	private int highlightedOptionIndex = 0;
 	
-	public AutoFillEditBox(Font font, int width, int height, Component message,
-						   Supplier<List<String>> fillOptions, int optionsToDisplay)
+	public AutoFillEditBox(
+			Font font,
+			int width,
+			int height,
+			Component message,
+			Supplier<List<String>> fillOptions,
+			int optionsToDisplay
+	)
 	{
 		super(font, width, height, message);
 		this.fillOptions = fillOptions;
@@ -32,8 +38,16 @@ public class AutoFillEditBox extends EditBox
 		this.rebuildMatchingFillOptions();
 	}
 	
-	public AutoFillEditBox(Font font, int x, int y, int width, int height, Component message,
-						   Supplier<List<String>> fillOptions, int optionsToDisplay)
+	public AutoFillEditBox(
+			Font font,
+			int x,
+			int y,
+			int width,
+			int height,
+			Component message,
+			Supplier<List<String>> fillOptions,
+			int optionsToDisplay
+	)
 	{
 		super(font, x, y, width, height, message);
 		this.fillOptions = fillOptions;
@@ -41,8 +55,17 @@ public class AutoFillEditBox extends EditBox
 		this.rebuildMatchingFillOptions();
 	}
 	
-	public AutoFillEditBox(Font font, int x, int y, int width, int height, AutoFillEditBox editBox, Component message,
-						   Supplier<List<String>> fillOptions, int optionsToDisplay)
+	public AutoFillEditBox(
+			Font font,
+			int x,
+			int y,
+			int width,
+			int height,
+			AutoFillEditBox editBox,
+			Component message,
+			Supplier<List<String>> fillOptions,
+			int optionsToDisplay
+	)
 	{
 		super(font, x, y, width, height, editBox, message);
 		this.fillOptions = fillOptions;
@@ -81,7 +104,9 @@ public class AutoFillEditBox extends EditBox
 	
 	private void updateSuggestion()
 	{
-		if(highlightedOptionIndex > -1 && matchingFillOptions.size() > highlightedOptionIndex)
+		if(this.isFocused() &&
+		   highlightedOptionIndex > -1 &&
+		   matchingFillOptions.size() > highlightedOptionIndex)
 		{
 			this.setSuggestion(matchingFillOptions.get(highlightedOptionIndex).substring(this.getValue().length()));
 		}
@@ -96,6 +121,13 @@ public class AutoFillEditBox extends EditBox
 		matchingFillOptions = this.filterMatchingFillOptions(this.getValue());
 		viewOptionIndex = 0;
 		highlightedOptionIndex = 0;
+		this.updateSuggestion();
+	}
+	
+	@Override
+	public void setFocused(boolean focused)
+	{
+		super.setFocused(focused);
 		this.updateSuggestion();
 	}
 	
@@ -142,7 +174,12 @@ public class AutoFillEditBox extends EditBox
 	}
 	
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick)
+	public void extractWidgetRenderState(
+			GuiGraphicsExtractor graphics,
+			int mouseX,
+			int mouseY,
+			float partialTick
+	)
 	{
 		super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
 		
