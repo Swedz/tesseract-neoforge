@@ -11,9 +11,9 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
-public abstract class DynamicRegistryTagDatagenProvider<T> extends IntrinsicHolderTagsProvider<T>
+public abstract class DynamicRegistryTagDataProvider<T> extends IntrinsicHolderTagsProvider<T>
 {
-	public DynamicRegistryTagDatagenProvider(
+	public DynamicRegistryTagDataProvider(
 			PackOutput output,
 			ResourceKey<? extends Registry<T>> registryKey,
 			CompletableFuture<HolderLookup.Provider> lookupProvider,
