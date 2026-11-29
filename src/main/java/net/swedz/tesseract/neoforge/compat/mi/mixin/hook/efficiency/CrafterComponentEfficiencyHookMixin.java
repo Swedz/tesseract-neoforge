@@ -54,8 +54,11 @@ public abstract class CrafterComponentEfficiencyHookMixin
 	{
 		long maxRecipeEu = behavior.getMaxRecipeEu();
 		EfficiencyMIHookContext context = new EfficiencyMIHookContext(
-				conditionContext.getBlockEntity(), this.hasActiveRecipe(),
-				maxEfficiencyTicks, efficiencyTicks, maxRecipeEu
+				conditionContext.getBlockEntity(),
+				this.hasActiveRecipe(),
+				maxEfficiencyTicks,
+				efficiencyTicks,
+				maxRecipeEu
 		);
 		MIHooks.triggerHookEfficiencyListeners(context, MIHookEfficiency::onGetRecipeMaxEu);
 		return context.getMaxRecipeEu();
@@ -69,8 +72,11 @@ public abstract class CrafterComponentEfficiencyHookMixin
 	private void decreaseEfficiencyTicks(CallbackInfo callback)
 	{
 		EfficiencyMIHookContext context = new EfficiencyMIHookContext(
-				conditionContext.getBlockEntity(), this.hasActiveRecipe(),
-				maxEfficiencyTicks, efficiencyTicks, recipeMaxEu
+				conditionContext.getBlockEntity(),
+				this.hasActiveRecipe(),
+				maxEfficiencyTicks,
+				efficiencyTicks,
+				recipeMaxEu
 		);
 		MIHooks.triggerHookEfficiencyListeners(context, MIHookEfficiency::onDecreaseEfficiencyTicks);
 		if(context.isCancelled())
@@ -84,11 +90,17 @@ public abstract class CrafterComponentEfficiencyHookMixin
 			at = @At("HEAD"),
 			cancellable = true
 	)
-	private void increaseEfficiencyTicks(int increment, CallbackInfo callback)
+	private void increaseEfficiencyTicks(
+			int increment,
+			CallbackInfo callback
+	)
 	{
 		EfficiencyMIHookContext context = new EfficiencyMIHookContext(
-				conditionContext.getBlockEntity(), this.hasActiveRecipe(),
-				maxEfficiencyTicks, efficiencyTicks, recipeMaxEu
+				conditionContext.getBlockEntity(),
+				this.hasActiveRecipe(),
+				maxEfficiencyTicks,
+				efficiencyTicks,
+				recipeMaxEu
 		);
 		MIHooks.triggerHookEfficiencyListeners(context, MIHookEfficiency::onIncreaseEfficiencyTicks);
 		if(context.isCancelled())
@@ -106,8 +118,11 @@ public abstract class CrafterComponentEfficiencyHookMixin
 		if(!behavior.getCrafterWorld().isClientSide())
 		{
 			EfficiencyMIHookContext context = new EfficiencyMIHookContext(
-					conditionContext.getBlockEntity(), this.hasActiveRecipe(),
-					maxEfficiencyTicks, efficiencyTicks, recipeMaxEu
+					conditionContext.getBlockEntity(),
+					this.hasActiveRecipe(),
+					maxEfficiencyTicks,
+					efficiencyTicks,
+					recipeMaxEu
 			);
 			MIHooks.triggerHookEfficiencyListeners(context, MIHookEfficiency::onTickStart);
 			efficiencyTicks = context.getEfficiencyTicks();
@@ -121,16 +136,20 @@ public abstract class CrafterComponentEfficiencyHookMixin
 					target = "Laztech/modern_industrialization/machines/components/CrafterComponent;clearActiveRecipeIfPossible()V"
 			)
 	)
-	private void tickRecipeReset(CallbackInfoReturnable<Boolean> callback,
-								 @Local(name = "isActive") boolean isActive,
-								 @Local(name = "isEnabled") boolean isEnabled,
-								 @Local(name = "recipeStarted") boolean recipeStarted,
-								 @Local(name = "eu") long eu,
-								 @Local(name = "finishedRecipe") boolean finishedRecipe)
+	private void tickRecipeReset(
+			CallbackInfoReturnable<Boolean> callback,
+			@Local(name = "isActive") boolean isActive,
+			@Local(name = "isEnabled") boolean isEnabled,
+			@Local(name = "recipeStarted") boolean recipeStarted,
+			@Local(name = "eu") long eu
+	)
 	{
 		EfficiencyMIHookContext context = new EfficiencyMIHookContext(
-				conditionContext.getBlockEntity(), this.hasActiveRecipe(),
-				maxEfficiencyTicks, efficiencyTicks, recipeMaxEu
+				conditionContext.getBlockEntity(),
+				this.hasActiveRecipe(),
+				maxEfficiencyTicks,
+				efficiencyTicks,
+				recipeMaxEu
 		);
 		MIHooks.triggerHookEfficiencyListeners(context, (h, c) -> h.onTickEnd(c, eu));
 		efficiencyTicks = context.getEfficiencyTicks();
@@ -140,7 +159,12 @@ public abstract class CrafterComponentEfficiencyHookMixin
 			method = "readNbt",
 			at = @At("RETURN")
 	)
-	private void readNbt(CompoundTag tag, HolderLookup.Provider registries, boolean isUpgradingMachine, CallbackInfo ci)
+	private void readNbt(
+			CompoundTag tag,
+			HolderLookup.Provider registries,
+			boolean isUpgradingMachine,
+			CallbackInfo callback
+	)
 	{
 		EfficiencyMIHookContext context = new EfficiencyMIHookContext(
 				conditionContext.getBlockEntity(), this.hasActiveRecipe(),

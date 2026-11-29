@@ -39,6 +39,7 @@ public abstract class AbstractModularCrafterComponent<R> implements MachineCompo
 	protected ResourceLocation delayedActiveRecipe;
 	
 	protected boolean matchesMultipleRecipes;
+	protected boolean finishedRecipe;
 	
 	protected long usedEnergy;
 	protected long recipeEnergy;
@@ -136,6 +137,10 @@ public abstract class AbstractModularCrafterComponent<R> implements MachineCompo
 	@Override
 	public float getProgress()
 	{
+		if(finishedRecipe)
+		{
+			return 1;
+		}
 		return (float) usedEnergy / recipeEnergy;
 	}
 	
@@ -170,6 +175,7 @@ public abstract class AbstractModularCrafterComponent<R> implements MachineCompo
 			return;
 		}
 		
+		this.resetFinishedState();
 		efficiencyTicks = Math.max(efficiencyTicks - 1, 0);
 		this.clearActiveRecipeIfPossible();
 	}
@@ -361,6 +367,8 @@ public abstract class AbstractModularCrafterComponent<R> implements MachineCompo
 			efficiencyTicks = context.getEfficiencyTicks();
 		}
 		
+		this.resetFinishedState();
+		
 		this.onTick();
 		
 		boolean active = false;
@@ -388,7 +396,6 @@ public abstract class AbstractModularCrafterComponent<R> implements MachineCompo
 		}
 		
 		long eu = 0;
-		boolean finished = false;
 		if(activeRecipe != null)
 		{
 			if((usedEnergy > 0 || started) && enabled)
@@ -402,10 +409,8 @@ public abstract class AbstractModularCrafterComponent<R> implements MachineCompo
 				{
 					this.putOutputs(activeRecipe, false, false);
 					
-					this.clearLocks();
-					
 					usedEnergy = 0;
-					finished = true;
+					finishedRecipe = true;
 				}
 			}
 			else if(behavior.isOverdriving())
@@ -424,7 +429,7 @@ public abstract class AbstractModularCrafterComponent<R> implements MachineCompo
 		}
 		
 		// If we finished a recipe, we can add an efficiency tick
-		if(finished)
+		if(finishedRecipe)
 		{
 			if(efficiencyTicks < maxEfficiencyTicks)
 			{
@@ -450,8 +455,13 @@ public abstract class AbstractModularCrafterComponent<R> implements MachineCompo
 			efficiencyTicks = context.getEfficiencyTicks();
 		}
 		
-		// If the recipe is done, allow starting another one when the efficiency reaches 0
-		this.clearActiveRecipeIfPossible();
+		// If the recipe is done, allow starting another one when the efficiency reaches zero.
+		// A recipe that finished this tick is kept so the following GUI sync reports 100% instead of blanking.
+		// Only matters when maxEfficiencyTicks == 0; otherwise the recipe is retained anyway.
+		if(!finishedRecipe)
+		{
+			this.clearActiveRecipeIfPossible();
+		}
 		
 		return active;
 	}
@@ -472,6 +482,7 @@ public abstract class AbstractModularCrafterComponent<R> implements MachineCompo
 		}
 		tag.putInt("efficiencyTicks", efficiencyTicks);
 		tag.putInt("maxEfficiencyTicks", maxEfficiencyTicks);
+		tag.putBoolean("finishedRecipe", finishedRecipe);
 	}
 	
 	@Override
@@ -498,6 +509,8 @@ public abstract class AbstractModularCrafterComponent<R> implements MachineCompo
 			efficiencyTicks = context.getEfficiencyTicks();
 			recipeMaxEu = context.getMaxRecipeEu();
 		}
+		
+		finishedRecipe = tag.getBoolean("finishedRecipe");
 	}
 	
 	protected void clearActiveRecipes()
@@ -530,6 +543,15 @@ public abstract class AbstractModularCrafterComponent<R> implements MachineCompo
 			{
 				return ticks;
 			}
+		}
+	}
+	
+	private void resetFinishedState()
+	{
+		if(finishedRecipe)
+		{
+			finishedRecipe = false;
+			this.clearLocks();
 		}
 	}
 	
