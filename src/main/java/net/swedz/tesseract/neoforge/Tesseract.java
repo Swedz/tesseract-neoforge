@@ -46,6 +46,8 @@ public final class Tesseract
 		
 		setupText();
 		
+		TesseractAttachments.init(bus);
+		
 		if(ModLoadedHelper.isLoaded("modern_industrialization"))
 		{
 			try
