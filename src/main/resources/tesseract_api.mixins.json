@@ -11,7 +11,9 @@
         "event.PlayerInventoryChangeEventMixin",
         "event.treegrowth.LevelTrackBlockChangesExtensionMixin",
         "event.treegrowth.TreeGrowthEventMixin",
-        "event.treegrowth.TreeGrowthFeatureTestCacheMixin"
+        "event.treegrowth.TreeGrowthFeatureTestCacheMixin",
+        "visibility.EntityVisibilityMixin",
+        "visibility.EntityVisibilitySoundsMixin"
     ],
     "client": [],
     "injectors": {

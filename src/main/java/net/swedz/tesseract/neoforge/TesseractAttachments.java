@@ -8,6 +8,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.swedz.tesseract.neoforge.cooldown.PlayerCooldowns;
+import net.swedz.tesseract.neoforge.visibility.EntityVisibilityData;
 
 import java.util.function.Supplier;
 
@@ -19,6 +20,12 @@ public final class TesseractAttachments
 			"cooldowns",
 			() -> AttachmentType.builder(PlayerCooldowns::new)
 					.sync(PlayerCooldowns.STREAM_CODEC)
+					.build()
+	);
+	
+	public static final Supplier<AttachmentType<EntityVisibilityData>> VISIBILITY = create(
+			"visibility",
+			() -> AttachmentType.builder(EntityVisibilityData::new)
 					.build()
 	);
 	
