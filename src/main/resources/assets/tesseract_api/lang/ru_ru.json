@@ -1,0 +1,8 @@
+{
+  "eu_cost_transformer.tesseract_api.percentage": "%d%%",
+  "text.tesseract_api.mi_machine_batcher_recipe": "Может выполнять рецепты %s партиями.",
+  "text.tesseract_api.mi_machine_batcher_size_and_cost": "Выполняет до %d рецептов за партию при %s от стоимости в ЭЕ.",
+  "text.tesseract_api.spliterator": ", ",
+  "text.tesseract_api.spliterator_last": " и ",
+  "text.tesseract_api.tooltips_shift_required": "Удерживайте [Shift] за получением информации"
+}
